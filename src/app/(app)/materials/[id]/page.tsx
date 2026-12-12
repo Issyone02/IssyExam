@@ -8,7 +8,7 @@ import { DeleteDocumentButton } from "@/components/materials/delete-document-but
 import { RetryButton } from "@/components/materials/retry-button";
 import { StatusBadge } from "@/components/materials/status-badge";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 const KIND_LABEL: Record<string, string> = { page: "Page", slide: "Slide", section: "Section" };
 
