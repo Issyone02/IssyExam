@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         <h2>6. Contact Us</h2>
         <p>
           If you have questions about this policy or your data, please contact us at{" "}
-          <a href="mailto:support@issyexam.com">support@issyexam.com</a>.
+          <a href="mailto:support@issyexam.com">support@issyexam.com, olalereisaiah68@gmail.com</a>.
         </p>
       </div>
     </>
