@@ -1,3 +1,8 @@
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -153,7 +158,10 @@
 
 /* Subtle dot-grid texture for dark sections */
 .dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 1px
+  );
   background-size: 22px 22px;
 }
 
@@ -177,8 +185,12 @@
 
 /* Marquee strip of subjects */
 @keyframes issymarquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .marquee-track {
   display: flex;
@@ -186,5 +198,7 @@
   animation: issymarquee 28s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
+  .marquee-track {
+    animation: none;
+  }
 }

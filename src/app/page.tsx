@@ -33,7 +33,7 @@ export default async function HomePage() {
   if (user) redirect("/dashboard");
 
   return (
-    <div className="min-h-screen bg-white font-sans text-ink">
+    <div className="min-h-screen w-full overflow-x-hidden bg-ink px-4 sm:px-6 lg:px-8">
       <SmoothScroll />
 
       {/* Sticky navigation */}
@@ -53,7 +53,7 @@ export default async function HomePage() {
       {/* Hero */}
       <Spotlight className="text-white" style={{ background: "linear-gradient(180deg, #0B0F1A 0%, #070A14 100%)" }}>
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20 lg:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <Reveal>
               <span className="inline-block rounded-full bg-lime/15 px-3 py-1 text-sm font-semibold text-lime ring-1 ring-lime/30">
                 Built for Nigerian students · any course, any level
@@ -81,8 +81,8 @@ export default async function HomePage() {
               <p className="mt-4 text-sm text-slate-400">No card needed to start.</p>
             </Reveal>
           </div>
-          <Reveal delay={250} className="relative">
-            <div className="relative mx-auto max-w-sm">
+          <Reveal delay={250} className="relative min-w-0">
+            <div className="relative mx-auto w-full max-w-sm overflow-hidden">
               <MaterialMockup className="absolute -left-4 -top-10 hidden rotate-[-6deg] sm:block" />
               <ExamMockup className="relative z-10" />
             </div>
@@ -91,10 +91,10 @@ export default async function HomePage() {
       </Spotlight>
 
       {/* Subject marquee */}
-      <div className="border-y border-slate-200 bg-white py-5">
-        <div className="marquee-track gap-10">
+      <div className="w-full overflow-hidden border-y border-slate-200 bg-white py-4 sm:py-5">
+        <div className="marquee-track flex w-max items-center gap-6 sm:gap-10">
           {[...SUBJECTS, ...SUBJECTS].map((s, i) => (
-            <span key={i} className="flex items-center gap-10 text-lg font-bold text-slate-400">
+            <span key={i} className="flex shrink-0 items-center gap-6 text-sm font-bold text-slate-400 sm:gap-10 sm:text-lg">
               {s}
               <span className="text-brand-indigo">✦</span>
             </span>
