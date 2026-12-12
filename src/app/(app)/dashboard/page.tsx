@@ -249,10 +249,12 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <DashboardHero state={hero} />
         </div>
-        <StreakCard activeDays={activeDays} />
+        <div className="min-w-0">
+          <StreakCard activeDays={activeDays} />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime-bg px-5 py-4">
@@ -391,7 +393,7 @@ export default async function DashboardPage() {
               return (
                 <li key={doc.id}>
                   <Reveal delay={i * 70}>
-                    <TiltCard className="rounded-3xl bg-white ring-1 ring-black/5">
+                    <TiltCard className="min-w-0 rounded-3xl bg-white ring-1 ring-black/5">
                       <div className="p-5">
                         <div className="flex items-center gap-4">
                           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-indigo-soft text-xs font-bold text-brand-indigo">
