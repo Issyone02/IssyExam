@@ -128,7 +128,7 @@ const LABELS: Record<keyof TypeCounts, string> = {
   theory: "Theory",
 };
 
-type Option = { key: string; label: string; hint?: string; icon?: (cls: string) => JSX.Element };
+type Option = { key: string; label: string; hint?: string; icon?: (cls: string) => React.JSX.Element };
 
 // Detects mobile: uses a media query so it stays in sync with CSS breakpoints.
 function useIsMobile() {
@@ -403,7 +403,7 @@ export function StartExamForm({ documentId, counts }: { documentId: string; coun
             : n === available
               ? `Every question in your bank`
               : undefined,
-    icon: (cls) => (
+    icon: (cls: string): React.JSX.Element => (
       <svg viewBox="0 0 24 24" className={cls} fill="none" stroke="currentColor" strokeWidth="1.8">
         <path d="M9 11l3 3L22 4" />
         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
@@ -424,7 +424,7 @@ export function StartExamForm({ documentId, counts }: { documentId: string; coun
             : d === 45
               ? "Long session"
               : "Full exam",
-    icon: (cls) => (
+    icon: (cls: string): React.JSX.Element => (
       <svg viewBox="0 0 24 24" className={cls} fill="none" stroke="currentColor" strokeWidth="1.8">
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 2" strokeLinecap="round" />
