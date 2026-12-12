@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Hint } from "@/components/ui/hint";
@@ -19,7 +19,7 @@ const TYPE_OPTIONS: {
   label: string;
   hint: string;
   types: (keyof TypeCounts)[];
-  icon: (cls: string) => JSX.Element;
+icon: (cls: string) => React.JSX.Element;
 }[] = [
   {
     key: "all",

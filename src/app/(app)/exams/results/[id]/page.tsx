@@ -100,9 +100,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
     else zero++;
   }
   const percent = Number(attempt.score_percent ?? 0);
-  const materialName = Array.isArray(attempt.documents)
-    ? (attempt.documents[0]?.name ?? "your material")
-    : (attempt.documents?.name ?? "your material");
+const docs = attempt.documents as unknown as { name?: string } | { name?: string }[] | null;
+const materialName = Array.isArray(docs) ? docs[0]?.name : docs?.name;
 
   return (
     <div className="space-y-6">

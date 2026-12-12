@@ -68,9 +68,10 @@ export default async function TakeExamPage({ params }: { params: Promise<{ id: s
     initial[a.question_id] = { response: a.response, flagged: a.flagged };
   }
 
-  const materialName = Array.isArray(attempt.documents)
-    ? (attempt.documents[0]?.name ?? "your material")
-    : (attempt.documents?.name ?? "your material");
+  const docs = attempt.documents as unknown as { name?: string } | { name?: string }[] | null;
+  const materialName = Array.isArray(docs)
+    ? (docs[0]?.name ?? "your material")
+    : (docs?.name ?? "your material");
 
   return (
     <ExamRunner

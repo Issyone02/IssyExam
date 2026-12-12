@@ -202,9 +202,10 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
     .eq("document_id", documentId);
   const seen = new Set((existing ?? []).map((r: { content_hash: string }) => r.content_hash));
 
-  const courseName = Array.isArray(doc.courses)
-    ? (doc.courses[0]?.name ?? null)
-    : (doc.courses?.name ?? null);
+  const courses = doc.courses as unknown as { name?: string } | { name?: string }[] | null;
+  const courseName = Array.isArray(courses)
+    ? (courses[0]?.name ?? null)
+    : (courses?.name ?? null);
   const chunkById = new Map(chunks.map((c) => [c.id, c]));
   const provider = getProvider();
 

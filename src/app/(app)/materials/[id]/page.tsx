@@ -47,7 +47,8 @@ export default async function MaterialPage({
   if (!doc) notFound();
 
   const fileType = doc.file_type as FileType;
-  const courseName = Array.isArray(doc.courses) ? doc.courses[0]?.name : doc.courses?.name;
+  const courses = doc.courses as unknown as { name?: string } | { name?: string }[] | null;
+  const courseName = Array.isArray(courses) ? courses[0]?.name : courses?.name;
 
   const { data: sectionRows } = await supabase
     .from("document_sections")
