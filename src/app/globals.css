@@ -202,3 +202,24 @@ body {
     animation: none;
   }
 }
+
+/* Touch press feedback — instant scale + dim the moment a finger lands. */
+@media (hover: none) {
+  button:active,
+  a:active,
+  [role="button"]:active,
+  label:has(input):active {
+    transform: scale(0.97) !important;
+    opacity: 0.85 !important;
+    transition:
+      transform 60ms ease,
+      opacity 60ms ease !important;
+  }
+
+  /* Remove the 300ms tap delay on mobile browsers. */
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
