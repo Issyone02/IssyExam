@@ -49,8 +49,8 @@ export function StreakCard({ activeDays }: { activeDays: string[] }) {
       : "Upload material or generate a test today to start your first streak.";
 
   return (
-    <TiltCard className="rounded-3xl bg-white ring-1 ring-black/5">
-    <div className="p-6">
+    <TiltCard className="min-w-0 overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
+    <div className="p-4 sm:p-6">
       <div className="flex items-start justify-between gap-4">
       <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
       Study streak
@@ -63,14 +63,14 @@ export function StreakCard({ activeDays }: { activeDays: string[] }) {
           </span>
         </p>
       </div>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex min-w-0 gap-1 sm:gap-2">
         {week.map((key, i) => {
           const done = active.has(key);
           const isToday = key === today;
           return (
-            <div key={key} className="flex flex-1 flex-col items-center gap-1.5">
+            <div key={key} className="flex min-w-0 flex-1 flex-col items-center gap-1 sm:gap-1.5">
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full ${
+                className={`flex h-7 w-7 items-center justify-center rounded-full sm:h-9 sm:w-9 ${
                   done
                     ? "bg-lime text-ink ring-2 ring-ink"
                     : isToday
@@ -79,7 +79,7 @@ export function StreakCard({ activeDays }: { activeDays: string[] }) {
                 }`}
               >
                 {done && (
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="3">
                     <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
