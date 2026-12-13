@@ -22,15 +22,20 @@ export function DeleteAccountCard({ email }: { email: string }) {
     }
     setBusy(true);
     setError(null);
-    const supabase = createClient();
-    const { data, error: rpcError } = await supabase.rpc("delete_own_account");
-    if (rpcError || !(data as { ok?: boolean } | null)?.ok) {
-      setBusy(false);
-      setError("Could not delete the account. Please try again or contact support.");
+    const res = await fetch("/api/account/delete", { method: "POST" });
+    const json = (await res.json().catch(() => null)) as
+      | { ok?: boolean; message?: string }
+      | null;
+    if (res.ok && json?.ok) {
+      window.location.assign("/");
       return;
     }
-    await supabase.auth.signOut().catch(() => undefined);
-    router.push("/");
+    setBusy(false);
+    setError(
+      res.status === 401
+        ? "Your session expired. Log in again and retry."
+        : json?.message ?? "Could not delete the account. Please try again or contact support."
+    );
   }
 
   return (
