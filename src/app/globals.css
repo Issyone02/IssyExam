@@ -223,3 +223,15 @@ body {
     touch-action: manipulation;
   }
 }
+
+@keyframes slide-loader {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}

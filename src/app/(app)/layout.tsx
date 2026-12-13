@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Logo, LogoMark } from "@/components/brand/logo";
+import { TopLoader } from "@/components/ui/top-loader";
 import { BottomNav, SidebarNav } from "@/components/app/nav";
 
 // Everything inside depends on who is logged in, so it is not prerendered.
@@ -35,6 +36,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-paper">
+      <TopLoader />
       {/* Desktop sidebar */}
       <aside className="dot-grid fixed inset-y-0 left-0 hidden w-64 flex-col bg-ink p-4 md:flex">
         <Logo variant="light" className="px-2 py-2" />
