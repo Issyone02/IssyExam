@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -35,7 +35,31 @@ export function RegisterForm() {
   const [field, setField] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
+    const [sent, setSent] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setInterval(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendCooldown]);
+
+  async function handleResend() {
+    if (resending || resendCooldown > 0) return;
+    setResending(true);
+    setResendMsg(null);
+    const supabase = createClient();
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+    setResending(false);
+    if (error) {
+      setResendMsg(error.message);
+    } else {
+      setResendMsg("A new verification link has been sent.");
+      setResendCooldown(30);
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -92,8 +116,32 @@ export function RegisterForm() {
             your account, then log in. If you do not see it, check your spam folder.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Link href="/login" className="text-sm text-indigo-600 hover:underline">
+        <CardContent className="space-y-4">
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resending || resendCooldown > 0}
+            className="w-full rounded-full bg-brand-indigo px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+          >
+            {resending
+              ? "Sending…"
+              : resendCooldown > 0
+                ? `Resend available in ${resendCooldown}s`
+                : "Resend verification email"}
+          </button>
+          {resendMsg && (
+            <p
+              role="status"
+              className={`rounded-xl p-3 text-sm ${
+                resendMsg.startsWith("A new")
+                  ? "bg-lime/20 text-lime-deep"
+                  : "bg-red-50 text-red-700"
+              }`}
+            >
+              {resendMsg}
+            </p>
+          )}
+          <Link href="/login" className="block text-center text-sm text-indigo-600 hover:underline">
             Go to login
           </Link>
         </CardContent>

@@ -24,7 +24,32 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
+  const [emailNotConfirmed, setEmailNotConfirmed] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setInterval(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendCooldown]);
+
+  async function handleResend() {
+    if (!email.trim() || resending || resendCooldown > 0) return;
+    setResending(true);
+    setResendMsg(null);
+    const supabase = createClient();
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+    setResending(false);
+    if (error) {
+      setResendMsg(error.message);
+    } else {
+      setResendMsg(`A new verification link has been sent to ${email.trim()}.`);
+      setResendCooldown(30);
+    }
+  }
 
     // Safety net: if this form is restored from the router cache with a stale
   // busy flag (e.g. after signing out), clear it so the button never sticks.
@@ -41,11 +66,14 @@ export function LoginForm() {
       email: email.trim(),
       password,
     });
-        if (signInError) {
+    if (signInError) {
+      const msg = signInError.message.toLowerCase();
+      setEmailNotConfirmed(msg.includes("email not confirmed"));
       setError(friendlyError(signInError.message));
       setLoading(false);
       return;
     }
+    setEmailNotConfirmed(false);
     // Clear the busy state before navigating, so a cached copy of this page
     // can never reappear stuck on "Logging in...".
     setLoading(false);
@@ -128,9 +156,39 @@ export function LoginForm() {
         </div>
 
         {error && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </p>
+          <div className="space-y-2">
+            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
+            {emailNotConfirmed && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={resending || resendCooldown > 0 || !email.trim()}
+                  className="w-full rounded-full border border-brand-indigo bg-white px-4 py-2 text-sm font-semibold text-brand-indigo transition-colors hover:bg-brand-indigo/5 disabled:opacity-60"
+                >
+                  {resending
+                    ? "Sending…"
+                    : resendCooldown > 0
+                      ? `Resend available in ${resendCooldown}s`
+                      : "Resend verification email"}
+                </button>
+                {resendMsg && (
+                  <p
+                    role="status"
+                    className={`rounded-xl p-3 text-sm ${
+                      resendMsg.startsWith("A new")
+                        ? "bg-lime/20 text-lime-deep"
+                        : "bg-red-50 text-red-700"
+                    }`}
+                  >
+                    {resendMsg}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         )}
 
         <button
