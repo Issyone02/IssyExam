@@ -16,7 +16,7 @@ export function TopLoader() {
   if (!loading) return null;
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-[9999] h-0.5 bg-brand-indigo/20">
+    <div className="fixed left-0 right-0 top-0 z-[100] h-1 bg-brand-indigo/20">
       <div
         className="h-full w-1/2 bg-brand-indigo"
         style={{ animation: "slide-loader 0.8s ease-in-out infinite" }}
