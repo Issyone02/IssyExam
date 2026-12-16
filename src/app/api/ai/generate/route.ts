@@ -213,44 +213,50 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
   let rateLimited: AIError | null = null;
   let hardFailure: AIError | null = null;
 
-  for (const batch of splitMix(mix)) {
-    const messages = buildGenerationMessages(chunks, {
-      materialName: doc.name,
-      courseName,
-      mix: batch,
-      difficulty,
-    });
-    try {
+  // Run batches concurrently so a multi-batch paper (e.g. 3 theory) finishes in
+  // roughly ONE batch's time instead of the sum — this keeps it under Vercel's
+  // 60s Hobby ceiling. Dedup happens once after all batches settle.
+  const batchResults = await Promise.allSettled(
+    splitMix(mix).map(async (batch) => {
+      const messages = buildGenerationMessages(chunks, {
+        materialName: doc.name,
+        courseName,
+        mix: batch,
+        difficulty,
+      });
       const result = await provider.generate(messages, {
         temperature: 0.5,
         maxTokens: tokensFor(batch),
       });
       const objects = extractQuestionObjects(result.text);
-      let kept = 0;
+      const out: { q: GeneratedQuestion; hash: string }[] = [];
       for (const item of objects) {
         const v = generatedQuestion.safeParse(normalizeQuestion(item));
         if (!v.success) continue;
         const q = v.data;
         const chunk = chunkById.get(q.source.chunkId);
         if (!chunk) continue;
-        const row = toRow(q, chunk, userId, doc);
-        if (seen.has(row.content_hash)) continue;
-        seen.add(row.content_hash);
-        accepted.push(q);
-        kept++;
+        out.push({ q, hash: hashFor(q.type, q.type === "fill_gap" ? q.sentence : q.statement) });
       }
-      if (kept === 0) {
+      if (out.length === 0) {
         console.warn("[ai] batch yielded no usable questions; head:", result.text.slice(0, 300));
       }
-    } catch (err) {
-      if (err instanceof AIError && err.kind === "rate_limited") {
-        rateLimited = err;
-        break;
+      return out;
+    })
+  );
+
+  for (const r of batchResults) {
+    if (r.status === "fulfilled") {
+      for (const { q, hash } of r.value) {
+        if (seen.has(hash)) continue;
+        seen.add(hash);
+        accepted.push(q);
       }
-      if (err instanceof AIError && (err.kind === "auth" || err.kind === "not_configured")) {
+    } else {
+      const err = r.reason;
+      if (err instanceof AIError && err.kind === "rate_limited" && !rateLimited) rateLimited = err;
+      if (err instanceof AIError && (err.kind === "auth" || err.kind === "not_configured") && !hardFailure)
         hardFailure = err;
-        break;
-      }
       console.error("[ai] batch failed:", err);
     }
   }

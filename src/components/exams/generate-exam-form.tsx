@@ -87,37 +87,55 @@ export function GenerateExamForm({
     setLoading(true);
     setError(null);
     setResult(null);
-    const res = await fetch("/api/ai/generate", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ documentId, mix, difficulty }),
-    });
-    const json = (await res.json().catch(() => null)) as
-      | {
-          ok?: boolean;
-          created?: number;
-          requested?: number;
-          partial?: boolean;
-          error?: string;
-          message?: string;
-          retryAfter?: number;
-        }
-      | null;
-    setLoading(false);
-    if (res.ok && json?.ok) {
-      setResult({
-        created: json.created ?? 0,
-        requested: json.requested ?? total,
-        partial: Boolean(json.partial),
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 55000);
+    try {
+      const res = await fetch("/api/ai/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ documentId, mix, difficulty }),
+        signal: controller.signal,
       });
-      return;
+      const json = (await res.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            created?: number;
+            requested?: number;
+            partial?: boolean;
+            error?: string;
+            message?: string;
+            retryAfter?: number;
+          }
+        | null;
+      if (res.ok && json?.ok) {
+        setResult({
+          created: json.created ?? 0,
+          requested: json.requested ?? total,
+          partial: Boolean(json.partial),
+        });
+        return;
+      }
+      if (res.status === 429) {
+        setCooldown(Math.max(5, Math.ceil(json?.retryAfter ?? 60)));
+        return;
+      }
+      setError(
+        ERRORS[json?.error ?? ""] ??
+          json?.message ??
+          "Something went wrong. Please try again."
+      );
+    } catch (err) {
+      if ((err as Error).name === "AbortError") {
+        setError(
+          "That request took too long and was stopped. Try generating fewer theory questions, or tap Generate again — duplicates are skipped and only new questions count."
+        );
+      } else {
+        setError("Network problem while generating. Please try again.");
+      }
+    } finally {
+      clearTimeout(timer);
+      setLoading(false);
     }
-    if (res.status === 429) {
-      setCooldown(Math.max(5, Math.ceil(json?.retryAfter ?? 60)));
-      setError(null);
-      return;
-    }
-    setError(ERRORS[json?.error ?? ""] ?? json?.message ?? "Something went wrong. Please try again.");
   }
 
   return (
