@@ -94,8 +94,11 @@ export function ProfileForm({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-4 rounded-full bg-brand-indigo px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+          className="inline-flex mt-4 items-center justify-center gap-2 rounded-full bg-brand-indigo px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
       >
+        {saving && (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+        )}
         {saving ? "Saving..." : "Save changes"}
       </button>
       {message && (

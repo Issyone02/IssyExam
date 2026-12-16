@@ -92,8 +92,11 @@ export function RedeemForm() {
           <button
             type="submit"
             disabled={loading || code.trim().length < 6}
-            className="h-12 w-full rounded-full bg-brand-indigo text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-indigo text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
           >
+            {loading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            )}
             {loading ? "Checking..." : "Redeem code"}
           </button>
         )}
@@ -108,8 +111,11 @@ export function RedeemForm() {
             type="button"
             onClick={() => redeem("extend")}
             disabled={loading}
-            className="h-11 w-full rounded-full bg-brand-indigo text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-indigo text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
           >
+            {loading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            )}
             Continue with my current courses
           </button>
           <p className="text-xs text-slate-600">Adds the new time and exams to your current pass.</p>
@@ -117,8 +123,11 @@ export function RedeemForm() {
             type="button"
             onClick={() => redeem("new")}
             disabled={loading}
-            className="h-11 w-full rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-60"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-60"
           >
+            {loading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            )}
             Start a new course
           </button>
           <p className="text-xs text-slate-600">

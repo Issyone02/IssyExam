@@ -60,8 +60,11 @@ export function DeleteAccountCard({ email }: { email: string }) {
         type="button"
         onClick={handleDelete}
         disabled={!matches || busy}
-        className="mt-4 rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-40"
+          className="inline-flex mt-4 items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-40"
       >
+        {busy && (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+        )}
         {busy ? "Deleting..." : "Delete my account"}
       </button>
       {error && (

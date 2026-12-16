@@ -224,7 +224,10 @@ export function RegisterForm() {
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="inline-flex w-full items-center justify-center gap-2" disabled={loading}>
+            {loading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            )}
             {loading ? "Creating account…" : "Create account"}
           </Button>
         </form>

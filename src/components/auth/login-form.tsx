@@ -194,8 +194,11 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="h-12 w-full rounded-full bg-brand-indigo text-base font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-indigo text-base font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
         >
+          {loading && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          )}
           {loading ? "Logging in..." : "Log in"}
         </button>
       </form>

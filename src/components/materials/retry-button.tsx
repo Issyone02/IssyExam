@@ -18,8 +18,11 @@ export function RetryButton({ id }: { id: string }) {
       type="button"
       onClick={handleRetry}
       disabled={loading}
-      className="rounded-full border border-brand-indigo/30 bg-white px-4 py-2 text-xs font-semibold text-brand-indigo transition-colors hover:bg-brand-indigo-soft disabled:opacity-60"
+    className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-indigo/30 bg-white px-4 py-2 text-xs font-semibold text-brand-indigo transition-colors hover:bg-brand-indigo-soft disabled:opacity-60"
     >
+      {loading && (
+        <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      )}
       {loading ? "Processing..." : "Try again"}
     </button>
   );

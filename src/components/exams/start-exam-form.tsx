@@ -498,8 +498,11 @@ export function StartExamForm({ documentId, counts }: { documentId: string; coun
           type="button"
           onClick={handleStart}
           disabled={loading || available === 0}
-          className="h-11 rounded-full bg-ink px-6 text-sm font-bold text-lime transition-transform hover:scale-[1.02] disabled:opacity-60 sm:shrink-0"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-lime transition-transform hover:scale-[1.02] disabled:opacity-60 sm:shrink-0"
         >
+          {loading && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-lime border-t-transparent" />
+          )}
           {loading ? "Starting..." : "Start timed exam"}
         </button>
       </div>

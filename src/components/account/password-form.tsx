@@ -137,8 +137,11 @@ export function PasswordForm({ email }: { email: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-60"
+          className="inline-flex rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-60"
         >
+          {busy && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          )}
           {busy ? "Updating..." : "Set password"}
         </button>
       </form>

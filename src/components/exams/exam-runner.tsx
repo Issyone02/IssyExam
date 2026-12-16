@@ -355,8 +355,11 @@ export function ExamRunner({
             type="button"
             onClick={() => submit(false)}
             disabled={submitting}
-            className="w-full rounded-full bg-brand-indigo px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-indigo px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
           >
+            {submitting && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            )}
             {submitting ? "Submitting..." : "Submit examination"}
           </button>
         </Tip>

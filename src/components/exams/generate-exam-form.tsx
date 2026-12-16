@@ -202,8 +202,11 @@ export function GenerateExamForm({
           type="button"
           onClick={handleSubmit}
           disabled={loading || total < 1 || cooldown > 0}
-          className="h-11 rounded-full bg-brand-indigo px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-indigo px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
         >
+          {loading && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          )}
           {cooldown > 0
             ? `Resting ${cooldown}s`
             : loading
