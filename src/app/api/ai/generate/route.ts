@@ -339,6 +339,9 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
     return { status: 500, body: { ok: false, error: "insert_failed" } };
   }
 
+    // Increment daily generation counter
+  await supabase.rpc("increment_daily_generations", { user_id: userId });
+
   const byType = withGen.reduce<Record<string, number>>((acc, r) => {
     acc[r.type] = (acc[r.type] ?? 0) + 1;
     return acc;

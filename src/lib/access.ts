@@ -42,6 +42,9 @@ export async function getAccessSummary(
   supabase: SupabaseClient,
   userId: string
 ): Promise<AccessSummary> {
+  // First, check and reset daily limit if needed (server-side Lagos time)
+  const { data: dailyUsed } = await supabase.rpc("check_and_reset_daily_limit", { user_id: userId });
+  
   const [profileRes, settingsRes, accessRes] = await Promise.all([
     supabase.from("profiles").select("full_name, role, free_tests_used, generations_today").eq("id", userId).single(),
     supabase.from("app_settings").select("key, value").in("key", ["free_tests_limit", "free_max_courses"]),
@@ -62,8 +65,8 @@ export async function getAccessSummary(
   return {
     fullName: profileRes.data?.full_name ?? null,
     role: profileRes.data?.role ?? "student",
-    // Use the new daily counter for the free limit check
-    freeUsed: profileRes.data?.generations_today ?? 0,
+    // Use the daily counter (reset by the RPC call above)
+    freeUsed: dailyUsed ?? profileRes.data?.generations_today ?? 0,
     freeLimit: settings.get("free_tests_limit") ?? 5,
     freeMaxCourses: settings.get("free_max_courses") ?? 1,
     passes,
