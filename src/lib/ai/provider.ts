@@ -241,6 +241,7 @@ export class GeminiProvider implements LLMProvider {
 
     return Promise.race([doWork(), timeoutPromise]);
   }
+}
 
 let cached: LLMProvider | null = null;
 export function getProvider(): LLMProvider {
