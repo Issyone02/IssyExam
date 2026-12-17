@@ -133,11 +133,24 @@ export class GeminiProvider implements LLMProvider {
       },
     };
 
-    let shortestRateDelay = Number.POSITIVE_INFINITY;
-    let lastError: AIError = new AIError("unknown", "AI request failed.");
+    // Hard cap: the entire generate() call must finish within 40s so the route
+    // (45s timeout) and Vercel (60s ceiling) never kill us mid-flight.
+    const TIMEOUT_MS = 40000;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(
+        () => reject(new AIError("rate_limited", "generation_timeout")),
+        TIMEOUT_MS
+      );
+    });
 
-    for (const model of modelChain()) {
-      for (let attempt = 0; attempt < 2; attempt++) {
+    const doWork = async (): Promise<GenerationResult> => {
+      // Primary + one fallback only. Four models × two attempts burns the 60s
+      // budget in retries alone.
+      const chain = modelChain().slice(0, 2);
+      let shortestRateDelay = Number.POSITIVE_INFINITY;
+      let lastError: AIError = new AIError("unknown", "AI request failed.");
+
+      for (const model of chain) {
         let res: Response;
         try {
           res = await fetch(
@@ -146,11 +159,12 @@ export class GeminiProvider implements LLMProvider {
               method: "POST",
               headers: { "x-goog-api-key": key, "content-type": "application/json" },
               body: JSON.stringify(body),
+              // Per-request TCP timeout so a hung connection can't block the chain.
+              signal: AbortSignal.timeout(20000),
             }
           );
         } catch {
           lastError = new AIError("network", "Could not reach the AI provider.");
-          await sleep(1200);
           continue;
         }
 
@@ -166,36 +180,28 @@ export class GeminiProvider implements LLMProvider {
         if (res.status === 404) {
           console.warn(`[ai] model ${model} unavailable (404) — trying next model.`);
           lastError = new AIError("unknown", `Model ${model} is not available for this key.`);
-          break;
+          continue;
         }
 
         if (res.status === 429 || res.status === 503) {
           const detail = await res.text().catch(() => "");
           const delay = retryDelaySeconds(res, detail) ?? (res.status === 429 ? 30 : 15);
           shortestRateDelay = Math.min(shortestRateDelay, delay);
-          if (attempt === 0 && delay <= 20) {
-            console.warn(`[ai] ${model} ${res.status} — waiting ${delay}s once.`);
-            await sleep(delay * 1000 + 400);
-            continue;
-          }
+          // Fail fast — no 30s sleep. The client already shows the cooldown.
           console.warn(`[ai] ${model} ${res.status} — falling back to next model.`);
           lastError = new AIError(
             "rate_limited",
             `Gemini is resting between bursts. Try again in ${delay}s.`,
             delay
           );
-          break;
+          continue;
         }
 
         if (!res.ok) {
           const detail = await res.text().catch(() => "");
           console.error(`[ai] ${model} ${res.status}:`, detail.slice(0, 400));
           lastError = new AIError("unknown", `Gemini error ${res.status}. ${detail.slice(0, 200)}`);
-          if (attempt === 0 && res.status >= 500) {
-            await sleep(1500);
-            continue;
-          }
-          break;
+          continue;
         }
 
         const json = (await res.json()) as GeminiResponse;
@@ -207,14 +213,10 @@ export class GeminiProvider implements LLMProvider {
             throw new AIError("blocked", "The AI provider refused this content.");
           }
           lastError = new AIError("unknown", "The AI provider returned an empty answer.");
-          if (attempt === 0) {
-            await sleep(1000);
-            continue;
-          }
-          break;
+          continue;
         }
 
-        if (model !== modelChain()[0]) {
+        if (model !== chain[0]) {
           console.warn(`[ai] served by fallback model ${model}.`);
         }
         return {
@@ -224,20 +226,21 @@ export class GeminiProvider implements LLMProvider {
           outputTokens: json.usageMetadata?.candidatesTokenCount ?? 0,
         };
       }
-    }
 
-    if (Number.isFinite(shortestRateDelay)) {
-      const delay = Math.ceil(shortestRateDelay);
-      cooldownUntil = Date.now() + delay * 1000;
-      throw new AIError(
-        "rate_limited",
-        `Every Gemini model is resting right now. Try again in ${delay}s.`,
-        delay
-      );
-    }
-    throw lastError;
+      if (Number.isFinite(shortestRateDelay)) {
+        const delay = Math.ceil(shortestRateDelay);
+        cooldownUntil = Date.now() + delay * 1000;
+        throw new AIError(
+          "rate_limited",
+          `Every Gemini model is resting right now. Try again in ${delay}s.`,
+          delay
+        );
+      }
+      throw lastError;
+    };
+
+    return Promise.race([doWork(), timeoutPromise]);
   }
-}
 
 let cached: LLMProvider | null = null;
 export function getProvider(): LLMProvider {
