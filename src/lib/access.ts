@@ -15,9 +15,7 @@ export type AccessSummary = {
   freeUsed: number;
   freeLimit: number;
   freeMaxCourses: number;
-  // Every pass that has not expired yet, newest first.
   passes: ActiveAccess[];
-  // The newest pass. New courses are attached to this one.
   access: ActiveAccess | null;
 };
 
@@ -37,14 +35,13 @@ function toActive(row: AccessRow): ActiveAccess {
   };
 }
 
-// One place that answers: who is this student and what can they use right now?
 export async function getAccessSummary(
   supabase: SupabaseClient,
   userId: string
 ): Promise<AccessSummary> {
-  // First, check and reset daily limit if needed (server-side Lagos time)
+  // Reset the daily counter at midnight Lagos time, then read today's usage.
   const { data: dailyUsed } = await supabase.rpc("check_and_reset_daily_limit", { user_id: userId });
-  
+
   const [profileRes, settingsRes, accessRes] = await Promise.all([
     supabase.from("profiles").select("full_name, role, free_tests_used, generations_today").eq("id", userId).single(),
     supabase.from("app_settings").select("key, value").in("key", ["free_tests_limit", "free_max_courses"]),
@@ -65,7 +62,6 @@ export async function getAccessSummary(
   return {
     fullName: profileRes.data?.full_name ?? null,
     role: profileRes.data?.role ?? "student",
-    // Use the daily counter (reset by the RPC call above)
     freeUsed: dailyUsed ?? profileRes.data?.generations_today ?? 0,
     freeLimit: settings.get("free_tests_limit") ?? 5,
     freeMaxCourses: settings.get("free_max_courses") ?? 1,
