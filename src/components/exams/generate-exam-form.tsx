@@ -36,7 +36,7 @@ const TYPE_FIELDS: { key: keyof Mix; label: string }[] = [
 ];
 
 const ERRORS: Record<string, string> = {
-  generation_limit: "You have used all your exam generations. Redeem an access code to continue.",
+  generation_limit: "You have reached your daily limit of 5 free generations. Please come back tomorrow.",
   document_not_ready: "This material is not ready yet.",
   insufficient_content:
     "This material does not have enough readable content for those question types. Try fewer questions or upload richer notes.",

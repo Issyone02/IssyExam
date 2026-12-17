@@ -313,6 +313,10 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
     p_document_id: documentId,
     p_kind: "custom",
   });
+  
+  // Increment the daily counter (resets automatically at midnight Lagos time)
+  await supabase.rpc("increment_daily_generation", { p_user_id: userId });
+  
   if (recordError) {
     console.error("[ai] record_exam_generation failed:", recordError.message);
     return {

@@ -62,7 +62,8 @@ export async function getAccessSummary(
   return {
     fullName: profileRes.data?.full_name ?? null,
     role: profileRes.data?.role ?? "student",
-    freeUsed: profileRes.data?.free_tests_used ?? 0,
+    // Use the new daily counter for the free limit check
+    freeUsed: profileRes.data?.generations_today ?? 0,
     freeLimit: settings.get("free_tests_limit") ?? 5,
     freeMaxCourses: settings.get("free_max_courses") ?? 1,
     passes,
