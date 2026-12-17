@@ -38,6 +38,18 @@ type Payload = { status: number; body: Record<string, unknown> };
 
 const flights = new Map<string, Promise<Payload>>();
 
+function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(label)), ms);
+    p.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      (e) => { clearTimeout(t); reject(e); }
+    );
+  });
+}
+
+
+
 const mixTotal = (m: Mix) => m.mcq + m.true_false + m.fill_gap + m.short_answer + m.theory;
 
 // Large papers are written in small batches so no single reply can exceed the
@@ -176,7 +188,7 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
     .eq("document_id", documentId)
     .order("position", { ascending: true })
     .limit(200);
-  const CHUNK_BUDGET = 30_000;
+  const CHUNK_BUDGET = 12_000;
   const chunks: SourceChunk[] = [];
   let budget = CHUNK_BUDGET;
   for (const s of (sections ?? []) as SectionRow[]) {
@@ -212,6 +224,7 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
   const accepted: GeneratedQuestion[] = [];
   let rateLimited: AIError | null = null;
   let hardFailure: AIError | null = null;
+  let anyTimeout = false;
 
   // Run batches concurrently so a multi-batch paper (e.g. 3 theory) finishes in
   // roughly ONE batch's time instead of the sum — this keeps it under Vercel's
@@ -224,10 +237,11 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
         mix: batch,
         difficulty,
       });
-      const result = await provider.generate(messages, {
-        temperature: 0.5,
-        maxTokens: tokensFor(batch),
-      });
+      const result = await withTimeout(
+        provider.generate(messages, { temperature: 0.5, maxTokens: tokensFor(batch) }),
+        45000,
+        "generation_timeout"
+      );
       const objects = extractQuestionObjects(result.text);
       const out: { q: GeneratedQuestion; hash: string }[] = [];
       for (const item of objects) {
@@ -257,11 +271,22 @@ async function runGeneration(userId: string, input: z.infer<typeof RequestBody>)
       if (err instanceof AIError && err.kind === "rate_limited" && !rateLimited) rateLimited = err;
       if (err instanceof AIError && (err.kind === "auth" || err.kind === "not_configured") && !hardFailure)
         hardFailure = err;
+      if (err instanceof Error && err.message === "generation_timeout") anyTimeout = true;
       console.error("[ai] batch failed:", err);
     }
   }
 
   if (accepted.length === 0) {
+    if (anyTimeout) {
+      return {
+        status: 504,
+        body: {
+          ok: false,
+          error: "generation_timeout",
+          message: "The AI took too long to respond. Tap Generate again — duplicates are skipped and only new questions count.",
+        },
+      };
+    }
     if (rateLimited) {
       return {
         status: 429,

@@ -43,6 +43,8 @@ const ERRORS: Record<string, string> = {
   invalid_ai_response: "The AI reply failed validation. Please try again.",
   not_configured: "AI is not configured on this server yet.",
   auth: "The AI key was rejected. Check the server configuration.",
+  generation_timeout:
+    "The AI took too long to respond. Tap Generate again — duplicates are skipped and only new questions count.",
 };
 
 export function GenerateExamForm({
