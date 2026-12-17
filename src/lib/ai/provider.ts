@@ -228,14 +228,15 @@ export class GeminiProvider implements LLMProvider {
       }
 
       if (Number.isFinite(shortestRateDelay)) {
-        const delay = Math.ceil(shortestRateDelay);
-        cooldownUntil = Date.now() + delay * 1000;
-        throw new AIError(
-          "rate_limited",
-          `Every Gemini model is resting right now. Try again in ${delay}s.`,
-          delay
-        );
-      }
+      // Cap the delay at 1 hour (3600s) so the UI doesn't show "22 hours"
+      const delay = Math.min(Math.ceil(shortestRateDelay), 3600);
+      cooldownUntil = Date.now() + delay * 1000;
+      throw new AIError(
+        "rate_limited",
+        `AI service is resting. Try again in ${delay}s.`,
+        delay
+      );
+    }
       throw lastError;
     };
 
