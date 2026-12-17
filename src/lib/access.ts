@@ -43,7 +43,7 @@ export async function getAccessSummary(
   userId: string
 ): Promise<AccessSummary> {
   const [profileRes, settingsRes, accessRes] = await Promise.all([
-    supabase.from("profiles").select("full_name, role, free_tests_used").eq("id", userId).single(),
+    supabase.from("profiles").select("full_name, role, free_tests_used, generations_today").eq("id", userId).single(),
     supabase.from("app_settings").select("key, value").in("key", ["free_tests_limit", "free_max_courses"]),
     supabase
       .from("user_access")
